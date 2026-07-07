@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Register — {{ event.name }}{% endblock %}
+
+{% block content %}
+<div style="max-width:560px;margin:0 auto;">
+  <a href="/student/dashboard" style="color:var(--muted);font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem;margin-bottom:1.5rem;">
+    ← Back to Dashboard
+  </a>
+
+  {% if success %}
+  <div class="card fade-up" style="text-align:center;padding:3rem 2rem;border-color:rgba(67,233,123,.4);">
+    <div style="font-size:3rem;margin-bottom:1rem;">🎉</div>
+    <h2 style="color:var(--accent3);margin-bottom:.5rem;">Registration Successful!</h2>
+    <p style="color:var(--muted);margin-bottom:.5rem;">You're registered for <strong style="color:var(--text);">{{ event.name }}</strong></p>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:2rem;">
+      You'll receive a notification 1 day before and 1 hour before the event.
+    </p>
+    <div style="background:rgba(67,233,123,.06);border:1px solid rgba(67,233,123,.2);border-radius:12px;padding:1rem;margin-bottom:1.5rem;font-size:.85rem;">
+      📅 {{ event.date }} &nbsp;|&nbsp; ⏰ {{ event.time }} &nbsp;|&nbsp; 📍 {{ event.venue }}
+    </div>
+    <a href="/student/dashboard" class="btn btn-primary">← Back to Dashboard</a>
+  </div>
+
+  {% elif already %}
+  <div class="card fade-up" style="text-align:center;padding:2.5rem;border-color:rgba(108,99,255,.4);">
+    <div style="font-size:2.5rem;margin-bottom:.8rem;">✅</div>
+    <h2 style="margin-bottom:.5rem;">Already Registered</h2>
+    <p style="color:var(--muted);margin-bottom:1.5rem;">You've already registered for <strong>{{ event.name }}</strong>.</p>
+    <a href="/student/dashboard" class="btn btn-outline">← Back to Dashboard</a>
+  </div>
+
+  {% else %}
+  <div class="card fade-up">
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:flex;gap:.6rem;margin-bottom:.8rem;">
+        <span class="tag {% if event.category == 'Technical' %}tag-tech{% elif event.category == 'Cultural' %}tag-cult{% else %}tag-acad{% endif %}">{{ event.category }}</span>
+        <span class="tag {% if event.fee == 'free' %}tag-free{% else %}tag-paid{% endif %}">{% if event.fee == 'free' %}FREE{% else %}₹{{ event.amount }}{% endif %}</span>
+      </div>
+      <h2 style="font-size:1.4rem;font-weight:700;margin-bottom:.3rem;">{{ event.name }}</h2>
+      <p style="color:var(--muted);font-size:.85rem;">📅 {{ event.date }} &nbsp;·&nbsp; ⏰ {{ event.time }} &nbsp;·&nbsp; 📍 {{ event.venue }}</p>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin-bottom:1.5rem;">
+
+    <form method="POST" id="reg-form">
+      <!-- Pre-filled student info (read-only) -->
+      <div class="input-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" value="{{ user.name }}" readonly style="opacity:.6;cursor:not-allowed;">
+        </div>
+        <div class="form-group">
+          <label>Roll Number</label>
+          <input type="text" value="{{ user.roll }}" readonly style="opacity:.6;cursor:not-allowed;">
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="form-group">
+          <label>Branch</label>
+          <input type="text" value="{{ user.branch }}" readonly style="opacity:.6;cursor:not-allowed;">
+        </div>
+        <div class="form-group">
+          <label>Year / Section</label>
+          <input type="text" value="{{ user.year }} / {{ user.section }}" readonly style="opacity:.6;cursor:not-allowed;">
+        </div>
+      </div>
+
+      <!-- Payment Mode -->
+      <div class="form-group">
+        <label>Payment Mode</label>
+        {% if event.fee == 'free' %}
+        <div style="padding:.75rem 1rem;background:rgba(67,233,123,.08);border:1px solid rgba(67,233,123,.25);border-radius:10px;color:var(--accent3);font-weight:600;font-size:.9rem;">
+          🎟️ This event is FREE — no payment required!
+        </div>
+        <input type="hidden" name="payment" value="free">
+        {% else %}
+        <div style="display:flex;flex-direction:column;gap:.7rem;margin-top:.2rem;">
+          <label style="display:flex;align-items:center;gap:.8rem;padding:.85rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:border-color .2s;"
+                 onclick="selectPay(this,'phonePe')">
+            <input type="radio" name="payment" id="pay-phonePe" value="phonePe" style="accent-color:var(--accent);width:16px;height:16px;" required>
+            <span style="font-size:1.1rem;">📱</span>
+            <div>
+              <div style="font-weight:600;font-size:.88rem;">PhonePe</div>
+              <div style="font-size:.75rem;color:var(--muted);">Pay via PhonePe UPI</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:center;gap:.8rem;padding:.85rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:border-color .2s;"
+                 onclick="selectPay(this,'GPay')">
+            <input type="radio" name="payment" id="pay-GPay" value="GPay" style="accent-color:var(--accent);width:16px;height:16px;">
+            <span style="font-size:1.1rem;">💳</span>
+            <div>
+              <div style="font-weight:600;font-size:.88rem;">Google Pay</div>
+              <div style="font-size:.75rem;color:var(--muted);">Pay via GPay UPI</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:center;gap:.8rem;padding:.85rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:border-color .2s;"
+                 onclick="openQRModal(this)">
+            <input type="radio" name="payment" id="pay-qr" value="QR Code" style="accent-color:var(--accent);width:16px;height:16px;">
+            <span style="font-size:1.1rem;">📷</span>
+            <div>
+              <div style="font-weight:600;font-size:.88rem;">QR Code</div>
+              <div style="font-size:.75rem;color:var(--muted);">Scan & pay via any UPI app</div>
+            </div>
+          </label>
+        </div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.5rem;padding:.85rem;">
+        Confirm Registration →
+      </button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function selectPay(labelEl, val) {
+  document.querySelectorAll('label[onclick]').forEach(l => l.style.borderColor = 'var(--border)');
+  labelEl.style.borderColor = 'var(--accent)';
+}
+function openQRModal(labelEl) {
+  selectPay(labelEl, 'qr');
+  openQR();
+}
+// Override closeQR to also mark the radio properly
+function closeQR() {
+  document.getElementById('qr-modal').classList.remove('open');
+  document.getElementById('pay-qr').checked = true;
+}
+</script>
+{% endblock %}

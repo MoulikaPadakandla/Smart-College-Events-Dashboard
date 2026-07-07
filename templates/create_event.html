@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Create Event — Smart Events{% endblock %}
+
+{% block content %}
+<div style="max-width:620px;margin:0 auto;">
+  <a href="/admin/dashboard" style="color:var(--muted);font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem;margin-bottom:1.5rem;">
+    ← Back to Dashboard
+  </a>
+
+  {% if success %}
+  <div class="card fade-up" style="text-align:center;padding:3rem 2rem;border-color:rgba(67,233,123,.4);">
+    <div style="font-size:3rem;margin-bottom:1rem;">✅</div>
+    <h2 style="color:var(--accent3);margin-bottom:.5rem;">Event Created Successfully!</h2>
+    <p style="color:var(--muted);margin-bottom:2rem;">The event is now live and visible to all students.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="/admin/create_event" class="btn btn-primary">+ Create Another</a>
+      <a href="/admin/dashboard" class="btn btn-outline">View Dashboard</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="card fade-up">
+    <h2 style="font-size:1.4rem;font-weight:700;margin-bottom:.3rem;">Create New Event</h2>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:1.8rem;">Fill in the details below to publish an event for students.</p>
+
+    <form method="POST">
+      <div class="form-group">
+        <label>Event Name *</label>
+        <input type="text" name="name" placeholder="e.g. Annual Tech Fest 2025" required>
+      </div>
+
+      <div class="input-row">
+        <div class="form-group">
+          <label>Date *</label>
+          <input type="date" name="date" required>
+        </div>
+        <div class="form-group">
+          <label>Time *</label>
+          <input type="time" name="time" required>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div class="form-group">
+          <label>Venue *</label>
+          <input type="text" name="venue" placeholder="e.g. Main Auditorium" required>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category">
+            <option value="Technical">Technical</option>
+            <option value="Cultural">Cultural</option>
+            <option value="Academic">Academic</option>
+            <option value="Sports">Sports</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" placeholder="Brief description of the event…"></textarea>
+      </div>
+
+      <div class="input-row">
+        <div class="form-group">
+          <label>Total Seats</label>
+          <input type="number" name="seats" placeholder="100" min="1" value="100">
+        </div>
+        <div class="form-group">
+          <label>Registration Fee</label>
+          <select name="fee" id="fee-select" onchange="toggleAmount()">
+            <option value="free">Free</option>
+            <option value="online">Paid (Online)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" id="amount-group" style="display:none;">
+        <label>Amount (₹)</label>
+        <input type="number" name="amount" id="amount-field" placeholder="e.g. 200" min="1">
+      </div>
+
+      <div style="background:rgba(108,99,255,.07);border:1px solid rgba(108,99,255,.2);border-radius:10px;padding:1rem;margin-bottom:1.5rem;font-size:.82rem;color:var(--muted);">
+        🔔 Students will automatically receive notifications <strong style="color:var(--text);">1 day before</strong> and <strong style="color:var(--text);">1 hour before</strong> this event.
+      </div>
+
+      <button type="submit" class="btn btn-success" style="width:100%;justify-content:center;padding:.85rem;">
+        🚀 Publish Event
+      </button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleAmount() {
+  const v = document.getElementById('fee-select').value;
+  const g = document.getElementById('amount-group');
+  const f = document.getElementById('amount-field');
+  g.style.display = v === 'online' ? 'block' : 'none';
+  f.required = v === 'online';
+}
+</script>
+{% endblock %}

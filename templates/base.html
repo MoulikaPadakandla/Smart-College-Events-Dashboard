@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Smart College Events{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0d0f1a;
+  --surface:  #151825;
+  --card:     #1c2035;
+  --border:   #2a2f4a;
+  --accent:   #6c63ff;
+  --accent2:  #ff6b6b;
+  --accent3:  #43e97b;
+  --text:     #e8eaf6;
+  --muted:    #7b82a6;
+  --radius:   14px;
+  --shadow:   0 8px 32px rgba(108,99,255,.18);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 80% 10%, rgba(108,99,255,.12) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 10% 90%, rgba(67,233,123,.07) 0%, transparent 60%);
+}
+a { color: inherit; text-decoration: none; }
+
+/* ── Nav ── */
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 2rem;
+  background: rgba(21,24,37,.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-brand {
+  font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em;
+  display: flex; align-items: center; gap: .6rem;
+}
+.nav-brand span { color: var(--accent); }
+.nav-links { display: flex; gap: 1rem; align-items: center; }
+.nav-links a {
+  color: var(--muted); font-size: .85rem; font-weight: 600;
+  padding: .4rem .9rem; border-radius: 8px;
+  transition: all .2s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--card); }
+.nav-links .btn-logout {
+  color: var(--accent2); border: 1px solid rgba(255,107,107,.3);
+}
+.nav-links .btn-logout:hover { background: rgba(255,107,107,.1); }
+.badge-role {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .7rem; font-weight: 600;
+  padding: .25rem .6rem; border-radius: 6px;
+  background: rgba(108,99,255,.15); color: var(--accent);
+  border: 1px solid rgba(108,99,255,.3);
+}
+
+/* ── Layout ── */
+main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+.page-header { margin-bottom: 2rem; }
+.page-header h1 { font-size: 1.8rem; font-weight: 700; letter-spacing: -.03em; }
+.page-header p  { color: var(--muted); margin-top: .4rem; font-size: .9rem; }
+
+/* ── Cards ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  transition: border-color .2s, box-shadow .2s;
+}
+.card:hover { border-color: rgba(108,99,255,.4); box-shadow: var(--shadow); }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .65rem 1.4rem; border-radius: 10px;
+  font-family: 'Sora', sans-serif; font-size: .88rem; font-weight: 600;
+  cursor: pointer; border: none; transition: all .2s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #7c74ff; box-shadow: 0 0 20px rgba(108,99,255,.4); transform: translateY(-1px); }
+.btn-success { background: var(--accent3); color: #0d0f1a; }
+.btn-success:hover { background: #5af58e; transform: translateY(-1px); }
+.btn-danger  { background: var(--accent2); color: #fff; }
+.btn-outline {
+  background: transparent; color: var(--accent);
+  border: 1px solid rgba(108,99,255,.5);
+}
+.btn-outline:hover { background: rgba(108,99,255,.1); }
+.btn-sm { padding: .4rem .9rem; font-size: .8rem; }
+
+/* ── Forms ── */
+.form-group { margin-bottom: 1.2rem; }
+.form-group label { display: block; font-size: .82rem; font-weight: 600; color: var(--muted); margin-bottom: .45rem; letter-spacing: .04em; text-transform: uppercase; }
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%; padding: .75rem 1rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text);
+  font-family: 'Sora', sans-serif; font-size: .9rem;
+  transition: border-color .2s, box-shadow .2s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(108,99,255,.15);
+}
+.form-group textarea { resize: vertical; min-height: 80px; }
+.input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.show-pw-wrap { position: relative; }
+.show-pw-wrap input { padding-right: 3rem; }
+.toggle-pw {
+  position: absolute; right: .9rem; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: var(--muted); font-size: .85rem;
+}
+
+/* ── Alerts ── */
+.alert {
+  padding: .85rem 1.2rem; border-radius: 10px; margin-bottom: 1.2rem;
+  font-size: .88rem; font-weight: 500;
+}
+.alert-error   { background: rgba(255,107,107,.1); border: 1px solid rgba(255,107,107,.3); color: #ff8a8a; }
+.alert-success { background: rgba(67,233,123,.1);  border: 1px solid rgba(67,233,123,.3);  color: #43e97b; }
+.alert-info    { background: rgba(108,99,255,.1);  border: 1px solid rgba(108,99,255,.3);  color: #a099ff; }
+
+/* ── Stat chips ── */
+.stats-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.stat-chip {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1rem 1.5rem;
+  flex: 1; min-width: 130px;
+}
+.stat-chip .num { font-size: 1.8rem; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+.stat-chip .lbl { font-size: .78rem; color: var(--muted); margin-top: .2rem; text-transform: uppercase; letter-spacing: .05em; }
+
+/* ── Tag ── */
+.tag {
+  display: inline-block; padding: .25rem .65rem; border-radius: 6px;
+  font-size: .75rem; font-weight: 600; font-family: 'JetBrains Mono', monospace;
+}
+.tag-free    { background: rgba(67,233,123,.15);  color: var(--accent3); }
+.tag-paid    { background: rgba(108,99,255,.15);  color: var(--accent); }
+.tag-tech    { background: rgba(67,233,123,.1);   color: var(--accent3); }
+.tag-cult    { background: rgba(255,107,107,.1);  color: var(--accent2); }
+.tag-acad    { background: rgba(108,99,255,.1);   color: var(--accent); }
+
+/* ── Table ── */
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+th { text-align: left; padding: .7rem 1rem; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--border); }
+td { padding: .75rem 1rem; border-bottom: 1px solid rgba(42,47,74,.5); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(108,99,255,.04); }
+
+/* ── Notification dot ── */
+.notif-dot { width: 8px; height: 8px; background: var(--accent2); border-radius: 50%; display: inline-block; margin-left: .4rem; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+/* ── Chatbot ── */
+#chatbot-fab {
+  position: fixed; bottom: 2rem; right: 2rem;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  border: none; cursor: pointer; font-size: 1.4rem;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(108,99,255,.5);
+  transition: transform .2s, box-shadow .2s; z-index: 200;
+}
+#chatbot-fab:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(108,99,255,.7); }
+#chatbot-box {
+  position: fixed; bottom: 5.5rem; right: 2rem;
+  width: 340px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 16px;
+  display: none; flex-direction: column;
+  overflow: hidden; box-shadow: 0 16px 48px rgba(0,0,0,.4); z-index: 200;
+}
+#chatbot-box.open { display: flex; }
+.chat-header {
+  padding: 1rem 1.2rem;
+  background: linear-gradient(135deg, var(--accent), #8b85ff);
+  font-weight: 700; font-size: .95rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.chat-close { background: none; border: none; color: #fff; cursor: pointer; font-size: 1.1rem; }
+#chat-messages {
+  flex: 1; overflow-y: auto; padding: 1rem;
+  display: flex; flex-direction: column; gap: .7rem;
+  max-height: 300px; min-height: 200px;
+}
+.msg { max-width: 85%; padding: .6rem .9rem; border-radius: 12px; font-size: .85rem; line-height: 1.5; }
+.msg.bot { background: var(--surface); color: var(--text); align-self: flex-start; border: 1px solid var(--border); }
+.msg.user { background: var(--accent); color: #fff; align-self: flex-end; }
+.chat-input-row { display: flex; padding: .8rem; gap: .5rem; border-top: 1px solid var(--border); }
+#chat-input { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: .5rem .8rem; color: var(--text); font-family: 'Sora', sans-serif; font-size: .85rem; }
+#chat-input:focus { outline: none; border-color: var(--accent); }
+#chat-send { background: var(--accent); border: none; color: #fff; border-radius: 8px; padding: .5rem .9rem; cursor: pointer; font-size: 1rem; }
+
+/* ── QR Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.7);
+  display: none; align-items: center; justify-content: center; z-index: 300;
+}
+.modal-overlay.open { display: flex; }
+.modal { background: var(--card); border-radius: 16px; padding: 2rem; text-align: center; border: 1px solid var(--border); max-width: 320px; width: 90%; }
+.qr-code-img { width: 180px; height: 180px; background: #fff; border-radius: 12px; margin: 1rem auto; display: flex; align-items: center; justify-content: center; }
+.qr-code-img svg { width: 160px; height: 160px; }
+
+/* ── Animations ── */
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+.fade-up { animation: fadeUp .4s ease both; }
+.fade-up-d1 { animation-delay: .07s; }
+.fade-up-d2 { animation-delay: .14s; }
+.fade-up-d3 { animation-delay: .21s; }
+</style>
+</head>
+<body>
+
+{% if session.get('role') %}
+<nav>
+  <div class="nav-brand">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#6c63ff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#43e97b" opacity=".7"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#ff6b6b" opacity=".7"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#6c63ff" opacity=".5"/></svg>
+    Smart<span>Events</span>
+  </div>
+  <div class="nav-links">
+    <span class="badge-role">{{ session.get('role','').upper() }}</span>
+    {% if session.get('role') == 'student' %}
+      <a href="{{ url_for('student_dashboard') }}" {% if request.endpoint == 'student_dashboard' %}class="active"{% endif %}>Dashboard</a>
+    {% else %}
+      <a href="{{ url_for('admin_dashboard') }}" {% if request.endpoint == 'admin_dashboard' %}class="active"{% endif %}>Dashboard</a>
+      <a href="{{ url_for('create_event') }}" {% if request.endpoint == 'create_event' %}class="active"{% endif %}>+ Create Event</a>
+    {% endif %}
+    <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<!-- Chatbot FAB (only for students) -->
+{% if session.get('role') == 'student' %}
+<button id="chatbot-fab" title="Chat with Assistant">💬</button>
+<div id="chatbot-box">
+  <div class="chat-header">
+    🤖 Events Assistant
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div id="chat-messages">
+    <div class="msg bot">Hi! I'm your Smart Events Assistant. Ask me about events, registration, or payments. Type <strong>help</strong> for options!</div>
+  </div>
+  <div class="chat-input-row">
+    <input id="chat-input" type="text" placeholder="Ask something…" onkeydown="if(event.key==='Enter')sendChat()">
+    <button id="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+{% endif %}
+
+<!-- QR Modal -->
+<div class="modal-overlay" id="qr-modal">
+  <div class="modal">
+    <h3 style="margin-bottom:.5rem">Scan to Pay</h3>
+    <p style="color:var(--muted);font-size:.85rem">Use PhonePe or GPay to scan</p>
+    <div class="qr-code-img">
+      <!-- Inline SVG QR-style pattern (demo) -->
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100" height="100" fill="white"/>
+        <!-- Finder patterns -->
+        <rect x="5" y="5" width="25" height="25" rx="3" fill="#0d0f1a"/>
+        <rect x="8" y="8" width="19" height="19" rx="2" fill="white"/>
+        <rect x="11" y="11" width="13" height="13" rx="1" fill="#0d0f1a"/>
+        <rect x="70" y="5" width="25" height="25" rx="3" fill="#0d0f1a"/>
+        <rect x="73" y="8" width="19" height="19" rx="2" fill="white"/>
+        <rect x="76" y="11" width="13" height="13" rx="1" fill="#0d0f1a"/>
+        <rect x="5" y="70" width="25" height="25" rx="3" fill="#0d0f1a"/>
+        <rect x="8" y="73" width="19" height="19" rx="2" fill="white"/>
+        <rect x="11" y="76" width="13" height="13" rx="1" fill="#0d0f1a"/>
+        <!-- Data modules (pattern) -->
+        <rect x="35" y="5" width="5" height="5" fill="#0d0f1a"/><rect x="45" y="5" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="55" y="5" width="5" height="5" fill="#0d0f1a"/><rect x="35" y="15" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="50" y="15" width="5" height="5" fill="#0d0f1a"/><rect x="60" y="15" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="35" y="25" width="5" height="5" fill="#0d0f1a"/><rect x="45" y="25" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="5" y="35" width="5" height="5" fill="#0d0f1a"/><rect x="15" y="35" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="30" y="35" width="5" height="5" fill="#0d0f1a"/><rect x="45" y="35" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="55" y="35" width="5" height="5" fill="#0d0f1a"/><rect x="70" y="35" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="85" y="35" width="5" height="5" fill="#0d0f1a"/><rect x="5" y="45" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="20" y="45" width="5" height="5" fill="#0d0f1a"/><rect x="35" y="45" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="50" y="45" width="5" height="5" fill="#0d0f1a"/><rect x="65" y="45" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="80" y="45" width="5" height="5" fill="#0d0f1a"/><rect x="10" y="55" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="25" y="55" width="5" height="5" fill="#0d0f1a"/><rect x="40" y="55" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="55" y="55" width="5" height="5" fill="#0d0f1a"/><rect x="75" y="55" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="90" y="55" width="5" height="5" fill="#0d0f1a"/><rect x="35" y="65" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="50" y="65" width="5" height="5" fill="#0d0f1a"/><rect x="65" y="65" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="80" y="65" width="5" height="5" fill="#0d0f1a"/><rect x="35" y="75" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="55" y="75" width="5" height="5" fill="#0d0f1a"/><rect x="75" y="75" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="90" y="75" width="5" height="5" fill="#0d0f1a"/><rect x="35" y="85" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="50" y="85" width="5" height="5" fill="#0d0f1a"/><rect x="60" y="85" width="5" height="5" fill="#0d0f1a"/>
+        <rect x="80" y="85" width="5" height="5" fill="#0d0f1a"/><rect x="90" y="85" width="5" height="5" fill="#0d0f1a"/>
+        <!-- Center logo -->
+        <rect x="43" y="43" width="14" height="14" rx="3" fill="#6c63ff"/>
+        <text x="50" y="53" text-anchor="middle" fill="white" font-size="8" font-weight="bold">₹</text>
+      </svg>
+    </div>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:.9rem;color:var(--accent)">UPI: college@events</p>
+    <button class="btn btn-primary" style="margin-top:1.2rem;width:100%" onclick="closeQR()">Done — Paid</button>
+  </div>
+</div>
+
+<script>
+// Chatbot
+function toggleChat() {
+  document.getElementById('chatbot-box').classList.toggle('open');
+}
+document.getElementById('chatbot-fab') && document.getElementById('chatbot-fab').addEventListener('click', toggleChat);
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  addMsg(msg, 'user');
+  input.value = '';
+  const res  = await fetch('/chatbot', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message: msg}) });
+  const data = await res.json();
+  addMsg(data.reply, 'bot');
+}
+function addMsg(text, who) {
+  const box = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = `msg ${who}`;
+  d.innerHTML = text;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+// QR Modal
+function openQR() { document.getElementById('qr-modal').classList.add('open'); }
+function closeQR() {
+  document.getElementById('qr-modal').classList.remove('open');
+  // Mark QR radio as selected visually
+  const r = document.getElementById('pay-qr');
+  if(r) { r.checked = true; updatePayLabel('QR Code'); }
+}
+document.getElementById('qr-modal') && document.getElementById('qr-modal').addEventListener('click', function(e) {
+  if(e.target === this) closeQR();
+});
+function updatePayLabel(label) {
+  const lbl = document.getElementById('pay-label');
+  if(lbl) lbl.textContent = label;
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

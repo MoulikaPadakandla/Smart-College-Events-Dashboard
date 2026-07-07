@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Smart Events{% endblock %}
+
+{% block content %}
+<div class="page-header fade-up">
+  <h1>Admin Dashboard 🛠️</h1>
+  <p>Welcome, {{ user.name }} — manage all college events from here.</p>
+</div>
+
+<!-- Stats -->
+<div class="stats-row fade-up fade-up-d1">
+  <div class="stat-chip">
+    <div class="num">{{ events|length }}</div>
+    <div class="lbl">Total Events</div>
+  </div>
+  <div class="stat-chip">
+    <div class="num">{{ registrations|length }}</div>
+    <div class="lbl">Registrations</div>
+  </div>
+  <div class="stat-chip">
+    <div class="num">{{ events|selectattr('fee','equalto','free')|list|length }}</div>
+    <div class="lbl">Free Events</div>
+  </div>
+  <div class="stat-chip">
+    <div class="num">{{ events|selectattr('fee','equalto','online')|list|length }}</div>
+    <div class="lbl">Paid Events</div>
+  </div>
+</div>
+
+<!-- Quick action -->
+<div style="margin-bottom:2rem;" class="fade-up fade-up-d1">
+  <a href="/admin/create_event" class="btn btn-success">+ Create New Event</a>
+</div>
+
+<!-- Events Table -->
+<div class="card fade-up fade-up-d2">
+  <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.2rem;">All Events</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Event Name</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Venue</th>
+        <th>Fee</th>
+        <th>Registered</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for event in events %}
+      <tr>
+        <td>
+          <strong>{{ event.name }}</strong><br>
+          <span class="tag {% if event.category == 'Technical' %}tag-tech{% elif event.category == 'Cultural' %}tag-cult{% else %}tag-acad{% endif %}" style="margin-top:.3rem;">{{ event.category }}</span>
+        </td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:.82rem;">{{ event.date }}</td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:.82rem;">{{ event.time }}</td>
+        <td style="font-size:.85rem;color:var(--muted);">{{ event.venue }}</td>
+        <td>
+          <span class="tag {% if event.fee == 'free' %}tag-free{% else %}tag-paid{% endif %}">
+            {% if event.fee == 'free' %}FREE{% else %}₹{{ event.amount }}{% endif %}
+          </span>
+        </td>
+        <td style="font-family:'JetBrains Mono',monospace;">
+          {{ event.registered|length }}/{{ event.seats }}
+        </td>
+        <td>
+          <a href="/admin/event/{{ event.id }}" class="btn btn-outline btn-sm">View →</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Recent Registrations -->
+{% if registrations %}
+<div class="card fade-up" style="margin-top:1.5rem;">
+  <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.2rem;">Recent Registrations</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Student</th>
+        <th>Roll No.</th>
+        <th>Branch</th>
+        <th>Event</th>
+        <th>Payment</th>
+        <th>Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in registrations %}
+      {% set evt = events|selectattr('id','equalto',r.event_id)|first %}
+      <tr>
+        <td><strong>{{ r.name }}</strong></td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:.82rem;">{{ r.roll }}</td>
+        <td style="font-size:.85rem;color:var(--muted);">{{ r.branch }} / {{ r.year }} / {{ r.section }}</td>
+        <td>{% if evt %}{{ evt.name }}{% else %}—{% endif %}</td>
+        <td>
+          <span class="tag {% if r.payment == 'free' %}tag-free{% else %}tag-paid{% endif %}">{{ r.payment }}</span>
+        </td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--muted);">{{ r.time }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — Smart Events{% endblock %}
+
+{% block content %}
+<div style="max-width:420px;margin:4rem auto;">
+  <div class="card fade-up" style="padding:2.5rem;">
+    <div style="text-align:center;margin-bottom:2rem;">
+      <div style="font-size:2.5rem;margin-bottom:.5rem;">🛠️</div>
+      <h2 style="font-size:1.5rem;font-weight:700;">Admin Login</h2>
+      <p style="color:var(--muted);font-size:.88rem;margin-top:.3rem;">
+        {% if step == 'otp' %}Step 2 of 2 — OTP Verification{% else %}Step 1 of 2 — Credentials{% endif %}
+      </p>
+    </div>
+
+    <!-- Progress bar -->
+    <div style="background:var(--border);border-radius:99px;height:4px;margin-bottom:2rem;">
+      <div style="background:var(--accent);height:4px;border-radius:99px;width:{% if step=='otp' %}100%{% else %}50%{% endif %};transition:width .4s;"></div>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    {% if step == 'credentials' %}
+    <form method="POST">
+      <input type="hidden" name="step" value="credentials">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="e.g. admin" required autofocus>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="show-pw-wrap">
+          <input type="password" name="password" id="pw" placeholder="Enter password" required>
+          <button type="button" class="toggle-pw" onclick="togglePw()">👁</button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.5rem;">
+        Next → OTP Verification
+      </button>
+    </form>
+
+    {% else %}
+    <div class="alert alert-info" style="margin-bottom:1.5rem;">
+      🔐 OTP sent to your registered mobile. Use <strong>1234</strong> for this demo.
+    </div>
+    <form method="POST">
+      <input type="hidden" name="step" value="otp">
+      <input type="hidden" name="username" value="{{ username }}">
+      <input type="hidden" name="password" value="">
+      <div class="form-group">
+        <label>One-Time Password (OTP)</label>
+        <input type="text" name="otp" placeholder="Enter 4-digit OTP" maxlength="4"
+               style="font-size:1.5rem;letter-spacing:.4em;text-align:center;" required autofocus>
+      </div>
+      <button type="submit" class="btn btn-success" style="width:100%;justify-content:center;">
+        ✓ Verify & Login
+      </button>
+    </form>
+    {% endif %}
+
+    <div style="text-align:center;margin-top:1.5rem;">
+      <a href="/" style="color:var(--muted);font-size:.82rem;">← Back to role selection</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePw(){
+  const pw = document.getElementById('pw');
+  if(pw) pw.type = pw.type === 'password' ? 'text' : 'password';
+}
+</script>
+{% endblock %}

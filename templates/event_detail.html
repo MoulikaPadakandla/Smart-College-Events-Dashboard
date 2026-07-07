@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ event.name }} — Admin{% endblock %}
+
+{% block content %}
+<a href="/admin/dashboard" style="color:var(--muted);font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem;margin-bottom:1.5rem;">
+  ← Back to Dashboard
+</a>
+
+<div class="card fade-up" style="margin-bottom:1.5rem;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <div style="display:flex;gap:.6rem;margin-bottom:.8rem;">
+        <span class="tag {% if event.category == 'Technical' %}tag-tech{% elif event.category == 'Cultural' %}tag-cult{% else %}tag-acad{% endif %}">{{ event.category }}</span>
+        <span class="tag {% if event.fee == 'free' %}tag-free{% else %}tag-paid{% endif %}">{% if event.fee == 'free' %}FREE{% else %}₹{{ event.amount }}{% endif %}</span>
+      </div>
+      <h1 style="font-size:1.6rem;font-weight:700;margin-bottom:.4rem;">{{ event.name }}</h1>
+      <p style="color:var(--muted);font-size:.88rem;">{{ event.description }}</p>
+    </div>
+    <div style="text-align:right;font-size:.85rem;color:var(--muted);">
+      <div>📅 <strong style="color:var(--text);">{{ event.date }}</strong></div>
+      <div style="margin-top:.3rem;">⏰ <strong style="color:var(--text);">{{ event.time }}</strong></div>
+      <div style="margin-top:.3rem;">📍 <strong style="color:var(--text);">{{ event.venue }}</strong></div>
+    </div>
+  </div>
+
+  <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0;">
+
+  <div style="display:flex;gap:2rem;">
+    <div>
+      <div style="font-size:1.8rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--accent);">{{ registrations|length }}</div>
+      <div style="font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;">Students Registered</div>
+    </div>
+    <div>
+      <div style="font-size:1.8rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--accent3);">{{ event.seats - registrations|length }}</div>
+      <div style="font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;">Seats Available</div>
+    </div>
+    <div>
+      <div style="font-size:1.8rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--accent2);">{{ event.seats }}</div>
+      <div style="font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;">Total Seats</div>
+    </div>
+  </div>
+</div>
+
+<!-- Registered Students -->
+<div class="card fade-up fade-up-d1">
+  <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.2rem;">
+    Students Registered ({{ registrations|length }})
+  </h3>
+  {% if registrations %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Roll No.</th>
+        <th>Branch</th>
+        <th>Year / Section</th>
+        <th>Payment Mode</th>
+        <th>Registered At</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in registrations %}
+      <tr>
+        <td style="color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:.8rem;">{{ loop.index }}</td>
+        <td><strong>{{ r.name }}</strong></td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:.82rem;">{{ r.roll }}</td>
+        <td style="color:var(--muted);font-size:.85rem;">{{ r.branch }}</td>
+        <td style="color:var(--muted);font-size:.85rem;">{{ r.year }} / {{ r.section }}</td>
+        <td>
+          <span class="tag {% if r.payment == 'free' %}tag-free{% else %}tag-paid{% endif %}">
+            {{ r.payment }}
+          </span>
+        </td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--muted);">{{ r.time }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="text-align:center;padding:2rem;color:var(--muted);">
+    <div style="font-size:2rem;margin-bottom:.5rem;">📭</div>
+    No students have registered for this event yet.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

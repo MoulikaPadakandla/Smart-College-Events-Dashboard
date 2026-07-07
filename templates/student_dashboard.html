@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — Smart Events{% endblock %}
+
+{% block content %}
+<div class="page-header fade-up">
+  <h1>Welcome back, {{ user.name.split()[0] }} 👋</h1>
+  <p>{{ user.roll }} · {{ user.branch }} · {{ user.year }} Year · Section {{ user.section }}</p>
+</div>
+
+<!-- Stats -->
+<div class="stats-row fade-up fade-up-d1">
+  <div class="stat-chip">
+    <div class="num">{{ events|length }}</div>
+    <div class="lbl">Total Events</div>
+  </div>
+  <div class="stat-chip">
+    <div class="num">{{ my_ids|length }}</div>
+    <div class="lbl">Registered</div>
+  </div>
+  <div class="stat-chip">
+    <div class="num">{{ events|length - my_ids|length }}</div>
+    <div class="lbl">Available</div>
+  </div>
+  <div class="stat-chip">
+    <div class="num">{{ notifications|length }}<span class="notif-dot"></span></div>
+    <div class="lbl">Notifications</div>
+  </div>
+</div>
+
+<!-- Notifications Panel -->
+{% if notifications %}
+<div class="card fade-up fade-up-d1" style="margin-bottom:2rem;border-color:rgba(255,107,107,.3);">
+  <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:1rem;">
+    <span style="font-size:1.1rem;">🔔</span>
+    <strong style="font-size:.95rem;">Notifications</strong>
+    <span class="notif-dot"></span>
+  </div>
+  {% for n in notifications %}
+  <div style="padding:.75rem 1rem;background:rgba(255,107,107,.06);border-radius:10px;margin-bottom:.6rem;border:1px solid rgba(255,107,107,.15);">
+    <div style="font-weight:600;font-size:.88rem;color:#ff8a8a;">{{ n.title }}</div>
+    <div style="font-size:.82rem;color:var(--muted);margin-top:.2rem;">{{ n.body }}</div>
+    <div style="font-size:.75rem;color:var(--border);margin-top:.3rem;font-family:'JetBrains Mono',monospace;">{{ n.time }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Events Grid -->
+<h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem;" class="fade-up fade-up-d2">All Events</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.2rem;">
+  {% for event in events %}
+  {% set registered = event.id in my_ids %}
+  <div class="card fade-up" style="{% if registered %}border-color:rgba(67,233,123,.3);{% endif %}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem;">
+      <span class="tag {% if event.category == 'Technical' %}tag-tech{% elif event.category == 'Cultural' %}tag-cult{% else %}tag-acad{% endif %}">
+        {{ event.category }}
+      </span>
+      <span class="tag {% if event.fee == 'free' %}tag-free{% else %}tag-paid{% endif %}">
+        {% if event.fee == 'free' %}FREE{% else %}₹{{ event.amount }}{% endif %}
+      </span>
+    </div>
+
+    <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:.4rem;">{{ event.name }}</h3>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.5;">{{ event.description }}</p>
+
+    <div style="display:flex;gap:1.2rem;margin-bottom:1.2rem;">
+      <div style="font-size:.8rem;color:var(--muted);">
+        📅 <span style="color:var(--text);">{{ event.date }}</span>
+      </div>
+      <div style="font-size:.8rem;color:var(--muted);">
+        ⏰ <span style="color:var(--text);">{{ event.time }}</span>
+      </div>
+    </div>
+    <div style="font-size:.8rem;color:var(--muted);margin-bottom:1.2rem;">
+      📍 {{ event.venue }}
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:.78rem;color:var(--muted);">
+        {{ event.registered|length }}/{{ event.seats }} registered
+      </span>
+      {% if registered %}
+      <span class="btn btn-sm" style="background:rgba(67,233,123,.15);color:var(--accent3);cursor:default;">✓ Registered</span>
+      {% else %}
+      <a href="/student/register/{{ event.id }}" class="btn btn-primary btn-sm">Register →</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
