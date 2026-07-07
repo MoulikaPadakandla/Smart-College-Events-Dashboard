@@ -157,19 +157,11 @@ View Registrations
 
 # 🎥 Demo
 
-Add your demo video here.
+---
 
-Example:
 
-```
-https://github.com/yourusername/project/assets/xxxxxxxx
-```
+https://github.com/user-attachments/assets/ab35ebfe-ea6d-41ff-b546-f7f19c1dd356
 
-or
-
-```
-demo.mp4
-```
 
 ---
 
