@@ -263,7 +263,7 @@ This project is developed for educational and learning purposes.
 
 # 👩‍💻 Author
 
-**Hasini**
+**P. V. N. S. Moulika**
 
 Computer Science Engineering (AI & ML)
 
