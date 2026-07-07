@@ -178,7 +178,7 @@ demo.mp4
 Clone the repository
 
 ```bash
-git clone https://github.com/yourusername/Smart-College-Event-Dashboard.git
+https://github.com/MoulikaPadakandla/Smart-College-Events-Dashboard.git
 ```
 
 Move into project folder
